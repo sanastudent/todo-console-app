@@ -1,0 +1,137 @@
+# Spec-Kit Plus Configuration
+# Todo Console App - Phase 2 (Web Application)
+
+project:
+  name: "Todo Web Application"
+  version: "2.0.0"
+  description: "Full-stack web application for task management with authentication"
+
+phases:
+  phase2:
+    name: "Web Application - MVP"
+    description: "Core web app with task CRUD and authentication"
+    status: "active"
+    priority: 1
+    deliverables:
+      - User authentication (Better Auth)
+      - Task CRUD operations via REST API
+      - Responsive web UI (Next.js)
+      - PostgreSQL database (Neon)
+      - Deployment ready
+
+  phase3:
+    name: "Enhanced Features"
+    description: "Advanced task management features"
+    status: "planned"
+    priority: 2
+    deliverables:
+      - Task categories and tags
+      - Due dates and reminders
+      - Task priority levels
+      - Search and advanced filtering
+      - Task sharing and collaboration
+
+  phase4:
+    name: "Premium Features"
+    description: "Enterprise and productivity features"
+    status: "future"
+    priority: 3
+    deliverables:
+      - Real-time collaboration
+      - Task analytics and insights
+      - Recurring tasks
+      - File attachments
+      - Mobile app (React Native)
+      - Integrations (Calendar, Slack, etc.)
+
+specs:
+  directory: "specs/"
+  structure:
+    overview: "specs/overview.md"
+    features: "specs/features/"
+    api: "specs/api/"
+    database: "specs/database/"
+    ui: "specs/ui/"
+    security: "specs/security/"
+    deployment: "specs/deployment/"
+
+  naming_convention: "kebab-case"
+  format: "markdown"
+
+tech_stack:
+  frontend:
+    framework: "Next.js 15"
+    language: "TypeScript"
+    styling: "Tailwind CSS"
+    state_management: "React hooks + Context API"
+    auth: "Better Auth"
+
+  backend:
+    framework: "FastAPI"
+    language: "Python 3.11+"
+    orm: "SQLModel"
+    validation: "Pydantic"
+
+  database:
+    provider: "Neon (PostgreSQL)"
+    migrations: "Alembic"
+
+  deployment:
+    frontend: "Vercel"
+    backend: "Railway / Render"
+    database: "Neon serverless"
+
+  development:
+    package_manager: "npm"
+    python_manager: "poetry / pip"
+    version_control: "Git / GitHub"
+
+workflows:
+  spec_driven:
+    - "Write specifications in specs/ folder"
+    - "Reference specs using @specs/ notation"
+    - "Generate code from specs using Claude Code"
+    - "Implement features following specs"
+    - "Update specs as requirements evolve"
+
+  development:
+    - "Review spec: @specs/features/[feature].md"
+    - "Generate implementation code"
+    - "Write tests based on spec requirements"
+    - "Update documentation"
+    - "Deploy changes"
+
+standards:
+  api:
+    format: "REST"
+    authentication: "JWT tokens (Better Auth)"
+    versioning: "/api/v1/"
+    response_format: "JSON"
+    error_handling: "Standard HTTP status codes"
+
+  database:
+    naming: "snake_case"
+    timestamps: "created_at, updated_at"
+    soft_delete: "deleted_at (nullable)"
+
+  ui:
+    responsive: "Mobile-first design"
+    accessibility: "WCAG 2.1 AA"
+    components: "Reusable, composable"
+
+quality:
+  testing:
+    unit_coverage: "80%+"
+    integration_tests: "All API endpoints"
+    e2e_tests: "Critical user flows"
+
+  security:
+    authentication: "Required for all protected routes"
+    authorization: "User can only access own tasks"
+    input_validation: "Server-side validation"
+    rate_limiting: "Applied to all API endpoints"
+
+  performance:
+    api_response: "< 200ms (p95)"
+    page_load: "< 3s (First Contentful Paint)"
+    database_queries: "Optimized with indexes"

@@ -1,0 +1,36 @@
+# Ruff configuration
+target-version = "py311"
+line-length = 100
+
+# Enable specific rule categories
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "S",   # flake8-bandit (security)
+    "T20", # flake8-print
+    "PT",  # flake8-pytest-style
+]
+
+ignore = [
+    "E501",  # line too long (handled by formatter)
+    "B008",  # do not perform function calls in argument defaults
+    "S101",  # use of assert (OK in tests)
+    "T201",  # print statements (OK for debugging in dev)
+]
+
+# Per-file ignores
+[lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]  # unused imports
+"tests/**/*.py" = ["S101", "S105", "S106"]  # assert, hardcoded passwords in tests
+
+# Import sorting
+[lint.isort]
+known-first-party = ["src"]
+combine-as-imports = true

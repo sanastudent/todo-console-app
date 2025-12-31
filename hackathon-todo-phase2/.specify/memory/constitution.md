@@ -1,222 +1,317 @@
-# Evolution of Todo - Phase 1 Constitution
+# Todo Evolution - Phase 2 Web Application Constitution
 
-<!--
-Sync Impact Report:
-Version change: (new file) → 1.0.0
-Modified principles: Initial creation with 5 principles
-Added sections: Part 1-5 as outlined in user requirements
-Removed sections: None
-Templates requiring updates:
-  ✅ Constitution created
-  ⚠ plan-template.md - pending review for Phase 1 alignment
-  ⚠ spec-template.md - pending review for Phase 1 alignment
-  ⚠ tasks-template.md - pending review for Phase 1 alignment
-Follow-up TODOs: Review and align all templates with Phase 1 constraints
--->
+## Core Principles
 
-## PART 1: PROJECT DECLARATION
+### I. Claude-First Development (NON-NEGOTIABLE)
+Zero manual coding allowed. All implementation must be generated via Claude Code using spec-driven development methodology. This ensures:
+- Consistent code quality across the entire application
+- Complete traceability from specification to implementation
+- Reproducible development process
+- AI-native development workflow optimization
 
-**Project Name**: Evolution of Todo - Phase 1
+### II. Spec-Driven Architecture
+Every feature begins with a complete specification before implementation:
+- Requirements documented in `specs/<feature>/spec.md`
+- Architecture decisions in `specs/<feature>/plan.md`
+- Testable tasks breakdown in `specs/<feature>/tasks.md`
+- All specs must be user-approved before code generation
+- No implementation without corresponding specification
 
-**Vision**: A console-based todo application built entirely through Spec-Driven Development, demonstrating that AI-native development can produce production-quality software with zero manual coding.
+### III. Test-Driven Development (NON-NEGOTIABLE)
+TDD is mandatory for all features and components:
+- Tests written and approved BEFORE implementation
+- Red-Green-Refactor cycle strictly enforced
+- Test coverage requirements: minimum 80% for backend, 70% for frontend
+- Integration tests required for API endpoints
+- E2E tests required for critical user flows (authentication, CRUD operations)
+- Tests must fail initially, then pass after implementation
 
-**Methodology**: Spec-Driven Development (SDD) - specifications drive all implementation decisions.
+### IV. Full-Stack Type Safety
+Strong typing enforced across the entire stack:
+- TypeScript for all frontend code (strict mode enabled)
+- Python type hints for all backend code (mypy strict mode)
+- SQLModel for type-safe database models
+- Shared type definitions for API contracts
+- No `any` types in TypeScript without explicit justification
+- Pydantic models for all API request/response validation
 
-**AI Tool**: Claude Code exclusively - all code generation, testing, and refinement performed by AI.
+### V. Security-First Design
+Security is non-negotiable and built into every layer:
+- JWT authentication with secure token handling
+- Input validation on all API endpoints using Pydantic
+- SQL injection prevention via SQLModel parameterization
+- XSS prevention through React's built-in escaping and CSP headers
+- CORS properly configured for production
+- Environment variables for all secrets (never committed)
+- Password hashing with bcrypt (minimum 12 rounds)
+- Rate limiting on authentication endpoints
+- HTTPS enforced in production
 
-**Zero Manual Coding Rule**: No human-written code. All implementation must be AI-generated based on specifications.
+### VI. Database as Single Source of Truth
+Neon PostgreSQL serves as the authoritative data store:
+- All data persisted to database (no in-memory state)
+- Migrations tracked and versioned using Alembic
+- Database schema matches SQLModel definitions exactly
+- No direct SQL queries; use SQLModel ORM exclusively
+- Indexes required for frequently queried fields
+- Foreign key constraints enforced at database level
+- Soft deletes preferred over hard deletes for audit trail
 
-**Phase 1 Objective**: Build foundational todo management with 5 basic operations, creating reusable intelligence for future phases.
+### VII. API Contract Compliance
+REST API must strictly follow the 6-endpoint specification:
+1. `POST /api/auth/register` - User registration
+2. `POST /api/auth/login` - User authentication
+3. `GET /api/tasks` - List all tasks (authenticated)
+4. `POST /api/tasks` - Create task (authenticated)
+5. `PUT /api/tasks/{id}` - Update task (authenticated)
+6. `DELETE /api/tasks/{id}` - Delete task (authenticated)
 
-## PART 2: DEVELOPMENT PRINCIPLES
+All endpoints must:
+- Return consistent JSON response format
+- Include proper HTTP status codes
+- Validate request bodies
+- Handle errors gracefully
+- Include authentication where specified
 
-### I. Specifications First (NON-NEGOTIABLE)
+### VIII. Responsive Design Standards
+Frontend must work seamlessly across devices:
+- Mobile-first approach using Tailwind CSS
+- Breakpoints: mobile (default), tablet (768px), desktop (1024px)
+- Touch-friendly UI elements (minimum 44x44px tap targets)
+- Progressive enhancement (works without JavaScript for core content)
+- Accessible to WCAG 2.1 AA standards
+- Loading states for all async operations
+- Optimistic UI updates where appropriate
 
-**Rule**: Every feature MUST have a complete, detailed specification written and approved before any code generation begins.
+## Technology Stack Requirements
 
-**Requirements**:
-- Specifications must define: purpose, scope, inputs/outputs, error cases, acceptance criteria
-- Specifications must be testable and unambiguous
-- No code generation without an approved spec
-- Specs evolve iteratively until they produce correct AI output
+### Frontend Stack
+- **Framework**: Next.js 16+ with App Router (file-based routing)
+- **Language**: TypeScript 5.0+ with strict mode
+- **Styling**: Tailwind CSS 4.0+ (utility-first, no custom CSS without justification)
+- **Authentication**: Better Auth with JWT token management
+- **State Management**: React hooks + Context API (no Redux unless justified)
+- **HTTP Client**: fetch API with custom wrapper for error handling
+- **Testing**: Vitest + React Testing Library + Playwright E2E
 
-**Rationale**: Specifications are the contract between intent and implementation. In AI-native development, spec quality directly determines code quality.
+### Backend Stack
+- **Framework**: FastAPI 0.100+ (async/await throughout)
+- **Language**: Python 3.13+ with type hints
+- **ORM**: SQLModel (combines SQLAlchemy + Pydantic)
+- **Validation**: Pydantic v2 for all request/response models
+- **Authentication**: JWT with python-jose, bcrypt for password hashing
+- **Database Driver**: asyncpg for async PostgreSQL operations
+- **Testing**: pytest + pytest-asyncio + httpx for API tests
 
-### II. AI-Native Development (NON-NEGOTIABLE)
+### Database & Infrastructure
+- **Database**: Neon Serverless PostgreSQL (connection pooling enabled)
+- **Migrations**: Alembic for schema versioning
+- **Environment Management**: python-dotenv, separate .env files per environment
+- **Development**: Docker Compose for local stack orchestration
+- **Version Control**: Git with conventional commits
 
-**Rule**: All code MUST be generated by Claude Code. Zero manual coding allowed.
+## Phase 2 Scope Boundaries
 
-**Requirements**:
-- Claude Code generates 100% of application code
-- Human role: write specs, review outputs, refine specs based on results
-- All prompts and interactions must be documented
-- Code that doesn't match spec requires spec refinement, not manual fixes
+### In Scope - Must Implement
+1. **User Authentication**
+   - User registration with email/password
+   - Login with JWT token generation
+   - Token validation middleware
+   - Logout (token invalidation client-side)
 
-**Rationale**: This project validates AI-native development methodology. Manual coding invalidates the experiment and learning objectives.
+2. **Task CRUD Operations**
+   - Create tasks with title, description, status
+   - Read/list all tasks for authenticated user
+   - Update task fields (title, description, status)
+   - Delete tasks (soft delete with deleted_at timestamp)
 
-### III. Iterative Refinement
+3. **Database Persistence**
+   - User table (id, email, password_hash, created_at)
+   - Task table (id, user_id, title, description, status, created_at, updated_at, deleted_at)
+   - Proper indexes on user_id and email fields
+   - Foreign key relationships enforced
 
-**Rule**: Iterate on specifications until Claude Code produces output that exactly matches requirements.
+4. **Web Interface**
+   - Landing page with login/register forms
+   - Dashboard showing task list
+   - Task creation form
+   - Inline task editing
+   - Task deletion with confirmation
+   - Responsive layout for mobile/tablet/desktop
 
-**Process**:
-1. Write initial specification
-2. Generate code via Claude Code
-3. Test generated code against acceptance criteria
-4. If mismatch: refine specification (not code)
-5. Repeat until output matches spec exactly
+5. **REST API**
+   - All 6 endpoints from specification
+   - OpenAPI/Swagger documentation auto-generated
+   - Consistent error response format
+   - Request validation
+   - Authentication middleware
 
-**Requirements**:
-- Document each iteration with version numbers
-- Track what spec changes produced better outputs
-- Create reusable intelligence for future phases
+### Out of Scope - Explicitly Excluded
+- AI Chatbot features (Phase 3)
+- Kubernetes deployment (Phase 4)
+- Real-time collaboration/WebSockets
+- Task sharing between users
+- Task categories/tags/labels
+- File attachments
+- Task comments
+- Email notifications
+- OAuth providers (Google, GitHub, etc.)
+- Task due dates/reminders
+- Task priorities/ordering beyond creation time
+- Search/filtering beyond basic list
+- Pagination (implement in future if needed)
 
-**Rationale**: Learning how to write effective AI specifications is the core skill being developed. Each iteration builds expertise.
+## Quality Standards
 
-### IV. Future-Ready Architecture
+### Code Quality
+- **Linting**: ESLint for TypeScript, Ruff for Python (zero warnings allowed)
+- **Formatting**: Prettier for TypeScript, Black for Python (auto-format on save)
+- **Type Coverage**: 100% for new code (no implicit any, strict mypy)
+- **Complexity**: Maximum cyclomatic complexity of 10 per function
+- **Function Length**: Maximum 50 lines per function (excluding tests)
+- **Documentation**: Docstrings for all public functions (Google style)
 
-**Rule**: Phase 1 architecture must support Phases 2-5 without major refactoring.
+### Testing Standards
+- **Unit Tests**: All business logic functions must have unit tests
+- **Integration Tests**: All API endpoints must have integration tests
+- **E2E Tests**: Critical user flows (register, login, CRUD) must have E2E tests
+- **Test Coverage**: Minimum 80% backend, 70% frontend
+- **Test Speed**: Unit tests < 100ms each, integration tests < 1s each
+- **Test Isolation**: No shared state between tests, use fixtures/factories
+- **Test Data**: Use factories (factory-boy for Python, faker for data generation)
 
-**Requirements**:
-- Design for extensibility: priorities, dates, search, sync, collaboration
-- Use clean separation of concerns
-- Avoid Phase 1-specific shortcuts that block future features
-- Document architectural decisions with rationale
+### Performance Standards
+- **API Response Time**: p95 < 200ms for CRUD operations, < 500ms for authentication
+- **Frontend Load Time**: First Contentful Paint < 1.5s, Time to Interactive < 3s
+- **Database Queries**: N+1 queries forbidden (use eager loading)
+- **Bundle Size**: Initial JavaScript bundle < 200KB gzipped
+- **Database Connection Pool**: Max 20 connections, min 5 connections
 
-**Forbidden**:
-- Hardcoded assumptions that break with future features
-- Tight coupling that prevents feature addition
-- Data structures that can't accommodate planned extensions
+### Security Standards
+- **Authentication**: JWT with 15-minute expiry, refresh token rotation
+- **Password Policy**: Minimum 8 characters, validated on both client and server
+- **Rate Limiting**: 5 requests/minute for auth endpoints, 100/minute for CRUD
+- **HTTPS**: Enforced in production, HSTS headers enabled
+- **CORS**: Whitelist specific origins, no wildcard in production
+- **SQL Injection**: Prevented via ORM parameterization (no raw queries)
+- **XSS**: Prevented via React escaping + Content Security Policy
+- **Secrets**: Never committed; use .env files with .gitignore
 
-**Rationale**: This is Phase 1 of a 5-phase evolution. Poor architecture now creates technical debt that undermines future phases.
+### Documentation Standards
+- **README**: Setup instructions, architecture overview, API documentation
+- **API Docs**: Auto-generated OpenAPI spec, examples for each endpoint
+- **Code Comments**: Explain WHY not WHAT, document complex business logic
+- **ADRs**: Architectural Decision Records for significant design choices
+- **PHRs**: Prompt History Records for all Claude Code interactions
+- **Changelog**: Track all feature additions and breaking changes
 
-### V. Evidence-Based Development
+## Development Workflow
 
-**Rule**: All AI interactions, iterations, and decisions MUST be documented as evidence.
+### Spec-Driven Development Process
+1. **Specification Phase**
+   - Write feature spec in `specs/<feature>/spec.md`
+   - Define acceptance criteria and user stories
+   - Get user approval via `/sp.specify`
 
-**Requirements**:
-- Prompt History Records (PHRs) for every significant interaction
-- Architecture Decision Records (ADRs) for architectural choices
-- Spec version history showing evolution
-- Test results demonstrating spec compliance
+2. **Planning Phase**
+   - Create architectural plan in `specs/<feature>/plan.md`
+   - Document technology choices and design decisions
+   - Create ADRs for significant decisions via `/sp.adr`
+   - Get user approval via `/sp.plan`
 
-**Artifacts Required**:
-- `history/prompts/` - all prompts and responses
-- `history/adr/` - architectural decisions
-- `specs/<feature>/spec.md` - feature specifications
-- `specs/<feature>/plan.md` - implementation plans
-- `specs/<feature>/tasks.md` - task breakdowns
+3. **Task Breakdown Phase**
+   - Break down into testable tasks in `specs/<feature>/tasks.md`
+   - Define test cases for each task
+   - Estimate complexity (S/M/L)
+   - Get user approval via `/sp.tasks`
 
-**Rationale**: Documentation proves the methodology works and creates transferable knowledge for the AI development community.
+4. **Implementation Phase (Red-Green-Refactor)**
+   - **Red**: Write failing tests first
+   - **Green**: Generate minimal code via Claude Code to pass tests
+   - **Refactor**: Improve code while keeping tests green
+   - Commit after each task completion
 
-## PART 3: PHASE 1 SCOPE
+5. **Quality Validation Phase**
+   - Run full test suite (unit + integration + E2E)
+   - Run linters and type checkers
+   - Check test coverage thresholds
+   - Security scan for common vulnerabilities
+   - Performance profiling for critical paths
 
-### Included Features (5 Basic Operations Only)
+6. **Documentation Phase**
+   - Update API documentation
+   - Update README if needed
+   - Create PHR via `/sp.phr`
+   - Commit all documentation updates
 
-**MUST Implement**:
-1. **Add Task** - Create new todo items
-2. **Delete Task** - Remove todo items
-3. **Update Task** - Modify existing todo items
-4. **View Tasks** - Display all todo items
-5. **Mark Complete** - Toggle task completion status
+### Git Workflow
+- **Branching**: feature branches from main (`feature/<feature-name>`)
+- **Commits**: Conventional commits (feat:, fix:, test:, docs:, refactor:)
+- **Commit Frequency**: After each completed task (small, atomic commits)
+- **Pull Requests**: Required for all changes, include checklist
+- **PR Description**: Link to spec, list changes, include test results
+- **Review**: Self-review via `/sp.checklist` before merging
 
-**Technical Constraints**:
-- Language: Python 3.13+ exclusively
-- Storage: In-memory only (no database, no file persistence)
-- Interface: Console/terminal only (no GUI, no web)
-- Dependencies: Standard library preferred; external libs require justification
+## Reusable Intelligence from Phase 1
 
-### Explicitly Excluded from Phase 1
+### Extended Agents
+Adapt these Phase 1 agents for web context:
+- **todo-project-orchestrator**: Coordinate full-stack development
+- **spec-designer**: Design web API and UI specifications
+- **code-generator**: Generate Next.js and FastAPI code
+- **quality-validator**: Validate across frontend + backend + database
+- **documentor**: Document API contracts and component usage
 
-**MUST NOT Implement** (reserved for future phases):
-- Task priorities or importance levels
-- Due dates or scheduling
-- Search or filtering
-- Categories or tags
-- Persistence (file or database)
-- Multi-user support
-- Synchronization
-- API or web interface
+### Extended Skills
+Adapt these Phase 1 skills for web CRUD:
+- **add-task**: POST /api/tasks endpoint + UI form
+- **list-tasks**: GET /api/tasks endpoint + UI list component
+- **complete-task**: PUT /api/tasks/{id} with status update
+- **delete-task**: DELETE /api/tasks/{id} endpoint + UI confirmation
+- **edit-task**: PUT /api/tasks/{id} endpoint + inline editing UI
 
-**Rationale**: Phase 1 validates core methodology with minimal feature set. Feature creep undermines learning objectives and timeline.
+### Validation Patterns
+Extend Phase 1 validation for web:
+- Input validation: Pydantic models (backend) + Zod schemas (frontend)
+- Business rules: User can only access their own tasks
+- Error handling: Consistent error response format across API
+- State management: Optimistic updates with rollback on error
 
-## PART 4: SUCCESS CRITERIA
+## Governance
 
-Phase 1 is complete when ALL criteria are met:
+### Constitution Authority
+- This Constitution supersedes all other development practices
+- All PRs must reference compliance with relevant principles
+- Violations must be justified in ADR or rejected
+- Amendments require user approval and version increment
 
-- [ ] **Feature Completeness**: All 5 basic operations implemented and working
-- [ ] **AI-Native Verification**: 100% of code generated by Claude Code (zero manual coding)
-- [ ] **Specification Quality**: Complete spec documentation for every feature
-- [ ] **Functional Application**: Working console application that runs without errors
-- [ ] **Reusable Intelligence**: PHRs, ADRs, and specs that can guide future phases
-- [ ] **Test Coverage**: All acceptance criteria validated
-- [ ] **Architecture Validation**: Design supports Phases 2-5 extensions
-
-**Definition of Done**: Application can be run by any user with Python 3.13+, performs all 5 operations correctly, and all documentation artifacts are complete.
-
-## PART 5: AI COLLABORATION PROTOCOL
-
-### Development Workflow (Strictly Enforced)
-
-**Process Flow**: Spec → Generate → Test → Refine Spec (repeat until correct)
-
-**Detailed Steps**:
-1. **Spec Phase**: Write complete specification with acceptance criteria
-2. **Generate Phase**: Provide spec to Claude Code; receive generated code
-3. **Test Phase**: Validate output against acceptance criteria
-4. **Refine Phase**: If mismatch, update spec (never manual code fixes)
-5. **Iterate**: Repeat until generated code matches spec exactly
-
-### Evidence Documentation (Mandatory)
-
-**Required Artifacts**:
-- **Prompt History Records**: Every significant prompt/response
-- **Spec Versions**: Track specification evolution
-- **Iteration Log**: What changed in each iteration and why
-- **Lessons Learned**: What spec patterns produce better AI output
-
-**Documentation Standard**: Future developers should be able to recreate the process and understand decision rationale from artifacts alone.
-
-### Quality Gates
-
-**Before Moving to Next Feature**:
-- [ ] Current feature spec is complete and approved
-- [ ] Generated code passes all acceptance criteria
-- [ ] PHR created documenting the interaction
-- [ ] ADR created if architectural decision was made
-- [ ] Code demonstrates zero manual modifications
-
-**Rationale**: Quality gates prevent technical debt accumulation and ensure methodology discipline.
-
-## PART 6: GOVERNANCE
+### Compliance Checks
+Every PR must verify:
+- [ ] All code generated by Claude Code (no manual edits)
+- [ ] Specification exists and approved before implementation
+- [ ] Tests written before implementation (TDD)
+- [ ] All tests passing (unit + integration + E2E)
+- [ ] Type checking passes (TypeScript strict, mypy strict)
+- [ ] Linting passes (zero warnings)
+- [ ] Security scan passes (no high/critical vulnerabilities)
+- [ ] Test coverage meets thresholds (80% backend, 70% frontend)
+- [ ] API contracts match specification
+- [ ] Documentation updated (README, API docs, PHR)
+- [ ] No secrets committed (.env in .gitignore)
 
 ### Amendment Process
+1. Propose change in ADR format
+2. Discuss trade-offs and alternatives
+3. Get user approval
+4. Update Constitution with version increment
+5. Create migration plan if needed
+6. Update all affected specs and code
+7. Document in changelog
 
-**Constitution Changes Require**:
-1. Documented rationale for change
-2. Impact analysis on existing specs/plans/tasks
-3. Version bump following semantic versioning:
-   - **MAJOR**: Backward-incompatible principle changes
-   - **MINOR**: New principle additions or material expansions
-   - **PATCH**: Clarifications, wording improvements, typo fixes
+### Runtime Guidance
+For detailed development guidance, see:
+- `hackathon-todo-phase2/CLAUDE.md` - Claude Code agent rules
+- `specs/overview.md` - Project overview and architecture
+- `.specify/templates/` - Spec-Kit Plus templates
 
-### Version Control
-
-All constitution changes MUST:
-- Increment version number appropriately
-- Update `Last Amended` date to amendment date
-- Preserve `Ratified` date (original adoption)
-- Document changes in Sync Impact Report
-
-### Compliance
-
-**All Development Work MUST**:
-- Verify compliance with constitution principles
-- Justify any exceptions (exception process requires ADR)
-- Reference constitution in spec/plan reviews
-- Flag constitution violations immediately
-
-**Constitution Supersedes**: All other practices, conventions, or preferences. When conflict exists, constitution wins.
-
----
-
-**Version**: 1.0.0 | **Ratified**: 2025-12-27 | **Last Amended**: 2025-12-27
+**Version**: 1.0.0 | **Ratified**: 2025-12-28 | **Last Amended**: 2025-12-28

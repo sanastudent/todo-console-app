@@ -1,0 +1,104 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+
+export default function Home() {
+  const [apiStatus, setApiStatus] = useState<string>('checking...')
+  const [backendStatus, setBackendStatus] = useState<string>('checking...')
+
+  useEffect(() => {
+    // Test Next.js API routes
+    fetch('/api/health')
+      .then(res => res.json())
+      .then(data => setApiStatus(`✅ Working! ${data.message}`))
+      .catch(() => setApiStatus('❌ Not responding'))
+
+    // Test backend connectivity
+    fetch('http://localhost:8000/health')
+      .then(res => res.json())
+      .then(data => setBackendStatus(`✅ Backend connected! ${JSON.stringify(data)}`))
+      .catch(() => setBackendStatus('⚠️ Backend not reachable at localhost:8000'))
+  }, [])
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center p-8 bg-gray-50">
+      <div className="max-w-2xl w-full space-y-8">
+        {/* Status Banner */}
+        <div className="bg-green-100 border-2 border-green-500 rounded-lg p-6 text-center">
+          <h1 className="text-4xl font-bold text-green-900 mb-2">
+            ✅ Todo App Running!
+          </h1>
+          <p className="text-green-700 text-xl font-semibold">
+            Frontend: http://localhost:3003
+          </p>
+        </div>
+
+        {/* API Status */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-4">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">System Status</h2>
+
+          <div className="space-y-2">
+            <div className="flex items-start gap-2">
+              <span className="font-semibold text-gray-700">Next.js API:</span>
+              <span className="text-gray-600">{apiStatus}</span>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <span className="font-semibold text-gray-700">Backend API:</span>
+              <span className="text-gray-600">{backendStatus}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Links */}
+        <div className="bg-white rounded-lg shadow p-6">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Quick Links</h2>
+
+          <div className="grid grid-cols-2 gap-4">
+            <Link
+              href="/login"
+              className="py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors text-center"
+            >
+              🔐 Login
+            </Link>
+            <Link
+              href="/register"
+              className="py-3 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors text-center"
+            >
+              📝 Register
+            </Link>
+            <Link
+              href="/dashboard"
+              className="py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors text-center col-span-2"
+            >
+              📋 Dashboard
+            </Link>
+          </div>
+        </div>
+
+        {/* Test Endpoints */}
+        <div className="bg-white rounded-lg shadow p-6">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Test Endpoints</h2>
+
+          <div className="space-y-2 text-sm font-mono">
+            <a
+              href="/api/health"
+              target="_blank"
+              className="block text-blue-600 hover:underline"
+            >
+              GET /api/health - Frontend API health check
+            </a>
+            <a
+              href="http://localhost:8000/health"
+              target="_blank"
+              className="block text-blue-600 hover:underline"
+            >
+              GET http://localhost:8000/health - Backend health check
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
