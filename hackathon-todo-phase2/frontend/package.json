@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "predev": "powershell -ExecutionPolicy Bypass -File kill-port.ps1",
-    "dev": "next dev -p 9999 -H 127.0.0.1",
+    "dev": "next dev -p 9999 -H 0.0.0.0",
     "dev:safe": "npm run predev && npm run dev",
     "dev:auto": "npm run predev && node auto-open.js",
     "dev:browser": "start-server-and-test dev http://localhost:8080 open:browser",

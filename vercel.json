@@ -1,0 +1,6 @@
+{
+  "buildCommand": "cd hackathon-todo-phase2/frontend && npm run build",
+  "devCommand": "cd hackathon-todo-phase2/frontend && npm run dev",
+  "installCommand": "cd hackathon-todo-phase2/frontend && npm install",
+  "outputDirectory": "hackathon-todo-phase2/frontend/.next"
+}
